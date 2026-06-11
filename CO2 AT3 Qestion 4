@@ -1,0 +1,154 @@
+#include <iostream>
+using namespace std;
+
+class Team {
+private:
+    string teamName;
+    int matches, wins, draws, losses;
+    int goalsScored, goalsConceded;
+    int points;
+    static int totalTeams;
+
+public:
+    void input() {
+        cout << "\nEnter team name: ";
+        cin >> teamName;
+
+        do {
+            cout << "Enter matches played: ";
+            cin >> matches;
+        } while (matches < 0);
+
+        do {
+            cout << "Enter wins: ";
+            cin >> wins;
+        } while (wins < 0);
+
+        do {
+            cout << "Enter draws: ";
+            cin >> draws;
+        } while (draws < 0);
+
+        do {
+            cout << "Enter losses: ";
+            cin >> losses;
+        } while (losses < 0);
+
+        do {
+            cout << "Enter goals scored: ";
+            cin >> goalsScored;
+        } while (goalsScored < 0);
+
+        do {
+            cout << "Enter goals conceded: ";
+            cin >> goalsConceded;
+        } while (goalsConceded < 0);
+
+        calculatePoints();
+        totalTeams++;
+    }
+
+    void calculatePoints() {
+        points = wins * 3 + draws;
+    }
+
+    int goalDifference() {
+        return goalsScored - goalsConceded;
+    }
+
+    bool isBetterThan(Team t) {
+        if (points != t.points)
+            return points > t.points;
+
+        if (goalDifference() != t.goalDifference())
+            return goalDifference() > t.goalDifference();
+
+        if (wins != t.wins)
+            return wins > t.wins;
+
+        return goalsScored > t.goalsScored;
+    }
+
+    void display() {
+        cout << teamName
+             << "\t" << matches
+             << "\t" << wins
+             << "\t" << draws
+             << "\t" << losses
+             << "\t" << goalsScored
+             << "\t" << goalsConceded
+             << "\t" << goalDifference()
+             << "\t" << points << endl;
+    }
+
+    string getName() {
+        return teamName;
+    }
+
+    int getPoints() {
+        return points;
+    }
+
+    static void showTotalTeams() {
+        cout << "\nTotal Teams: " << totalTeams << endl;
+    }
+};
+
+int Team::totalTeams = 0;
+
+int main() {
+    int groups, teamsPerGroup;
+
+    cout << "Enter number of groups: ";
+    cin >> groups;
+
+    cout << "Enter number of teams per group: ";
+    cin >> teamsPerGroup;
+
+    Team teams[10][10];
+    Team groupWinners[10];
+
+    for (int i = 0; i < groups; i++) {
+        cout << "\n--- Group " << i + 1 << " ---\n";
+
+        for (int j = 0; j < teamsPerGroup; j++) {
+            teams[i][j].input();
+        }
+    }
+
+    cout << "\n--- Tournament Report ---\n";
+
+    for (int i = 0; i < groups; i++) {
+        cout << "\nGroup " << i + 1 << " Table\n";
+        cout << "Team\tM\tW\tD\tL\tGS\tGC\tGD\tPts\n";
+
+        int winner = 0;
+
+        for (int j = 0; j < teamsPerGroup; j++) {
+            teams[i][j].display();
+
+            if (teams[i][j].isBetterThan(teams[i][winner]))
+                winner = j;
+        }
+
+        groupWinners[i] = teams[i][winner];
+
+        cout << "Group Winner: " << groupWinners[i].getName() << endl;
+    }
+
+    int champion = 0;
+
+    for (int i = 1; i < groups; i++) {
+        if (groupWinners[i].isBetterThan(groupWinners[champion]))
+            champion = i;
+    }
+
+    cout << "\nOverall Champion: "
+         << groupWinners[champion].getName()
+         << " with " << groupWinners[champion].getPoints()
+         << " points\n";
+
+    Team::showTotalTeams();
+
+    return 0;
+}
