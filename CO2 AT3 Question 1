@@ -1,0 +1,142 @@
+#include <iostream>
+using namespace std;
+
+class Student {
+private:
+    string name;
+    int marks;
+
+public:
+    void input() {
+        cout << "Enter student name: ";
+        cin >> name;
+
+        do {
+            cout << "Enter marks: ";
+            cin >> marks;
+        } while (marks < 0 || marks > 100);
+    }
+
+    string getName() {
+        return name;
+    }
+
+    int getMarks() {
+        return marks;
+    }
+};
+
+class Department {
+private:
+    string deptName;
+    Student students[50];
+    int count;
+    static int totalStudents;
+
+public:
+    void input() {
+        cout << "\nEnter department name: ";
+        cin >> deptName;
+
+        cout << "Enter number of students: ";
+        cin >> count;
+
+        if (count < 0)
+            count = 0;
+
+        totalStudents += count;
+
+        for (int i = 0; i < count; i++) {
+            cout << "\nStudent " << i + 1 << endl;
+            students[i].input();
+        }
+    }
+
+    void displayReport() {
+        cout << "\nDepartment: " << deptName << endl;
+
+        if (count == 0) {
+            cout << "No students in this department.\n";
+            return;
+        }
+
+        int topperIndex = 0, passCount = 0;
+
+        for (int i = 0; i < count; i++) {
+            if (students[i].getMarks() > students[topperIndex].getMarks())
+                topperIndex = i;
+
+            if (students[i].getMarks() >= 40)
+                passCount++;
+        }
+
+        cout << "Department Topper: " << students[topperIndex].getName()
+             << " - " << students[topperIndex].getMarks() << endl;
+
+        cout << "Pass Percentage: "
+             << (passCount * 100.0 / count) << "%\n";
+    }
+
+    Student getTopper() {
+        int topperIndex = 0;
+
+        for (int i = 1; i < count; i++) {
+            if (students[i].getMarks() > students[topperIndex].getMarks())
+                topperIndex = i;
+        }
+
+        return students[topperIndex];
+    }
+
+    int getCount() {
+        return count;
+    }
+
+    static void showTotalStudents() {
+        cout << "\nTotal Students: " << totalStudents << endl;
+    }
+};
+
+int Department::totalStudents = 0;
+
+int main() {
+    int n;
+    cout << "Enter number of departments: ";
+    cin >> n;
+
+    Department d[20];
+
+    for (int i = 0; i < n; i++)
+        d[i].input();
+
+    cout << "\n--- Department Reports ---\n";
+
+    bool found = false;
+    Student overallTopper;
+
+    for (int i = 0; i < n; i++) {
+        d[i].displayReport();
+
+        if (d[i].getCount() > 0) {
+            Student temp = d[i].getTopper();
+
+            if (!found || temp.getMarks() > overallTopper.getMarks()) {
+                overallTopper = temp;
+                found = true;
+            }
+        }
+    }
+
+    if (found) {
+        cout << "\nOverall University Topper: "
+             << overallTopper.getName()
+             << " - " << overallTopper.getMarks() << endl;
+    } else {
+        cout << "\nNo valid students found.\n";
+    }
+
+    Department::showTotalStudents();
+
+    return 0;
+}
+
