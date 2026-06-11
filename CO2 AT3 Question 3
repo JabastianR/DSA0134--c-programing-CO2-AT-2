@@ -1,0 +1,154 @@
+#include <iostream>
+using namespace std;
+
+class Product {
+private:
+    string productName;
+    float price;
+    int quantity;
+
+public:
+    void input() {
+        cout << "Enter product name: ";
+        cin >> productName;
+
+        do {
+            cout << "Enter price: ";
+            cin >> price;
+        } while (price < 0);
+
+        do {
+            cout << "Enter quantity sold: ";
+            cin >> quantity;
+        } while (quantity < 0);
+    }
+
+    float calculateSales() {
+        return price * quantity;
+    }
+
+    string getName() {
+        return productName;
+    }
+
+    void display() {
+        cout << productName << "\tRs." << price
+             << "\t" << quantity
+             << "\tRs." << calculateSales() << endl;
+    }
+};
+
+class Store {
+private:
+    string storeName;
+    Product products[50];
+    int productCount;
+    float storeSales;
+    static float overallSales;
+
+public:
+    void input() {
+        cout << "\nEnter store name: ";
+        cin >> storeName;
+
+        cout << "Enter number of products: ";
+        cin >> productCount;
+
+        if (productCount < 0)
+            productCount = 0;
+
+        storeSales = 0;
+
+        for (int i = 0; i < productCount; i++) {
+            cout << "\nProduct " << i + 1 << endl;
+            products[i].input();
+            storeSales += products[i].calculateSales();
+        }
+
+        overallSales += storeSales;
+    }
+
+    void display() {
+        cout << "\nStore: " << storeName << endl;
+        cout << "Product\tPrice\tQty\tSales\n";
+
+        for (int i = 0; i < productCount; i++)
+            products[i].display();
+
+        cout << "Store Total Sales: Rs." << storeSales << endl;
+    }
+
+    float getStoreSales() {
+        return storeSales;
+    }
+
+    string getStoreName() {
+        return storeName;
+    }
+
+    Product getBestProduct() {
+        int best = 0;
+
+        for (int i = 1; i < productCount; i++) {
+            if (products[i].calculateSales() > products[best].calculateSales())
+                best = i;
+        }
+
+        return products[best];
+    }
+
+    int getProductCount() {
+        return productCount;
+    }
+
+    static void showOverallSales() {
+        cout << "\nOverall Retail Chain Sales: Rs." << overallSales << endl;
+    }
+};
+
+float Store::overallSales = 0;
+
+int main() {
+    int n;
+    cout << "Enter number of stores: ";
+    cin >> n;
+
+    Store s[20];
+
+    for (int i = 0; i < n; i++)
+        s[i].input();
+
+    cout << "\n--- Store Wise Sales Report ---\n";
+
+    int bestStore = 0;
+    bool productFound = false;
+    Product bestProduct;
+
+    for (int i = 0; i < n; i++) {
+        s[i].display();
+
+        if (s[i].getStoreSales() > s[bestStore].getStoreSales())
+            bestStore = i;
+
+        if (s[i].getProductCount() > 0) {
+            Product temp = s[i].getBestProduct();
+
+            if (!productFound || temp.calculateSales() > bestProduct.calculateSales()) {
+                bestProduct = temp;
+                productFound = true;
+            }
+        }
+    }
+
+    cout << "\nBest Performing Store: "
+         << s[bestStore].getStoreName()
+         << " with Rs." << s[bestStore].getStoreSales() << endl;
+
+    if (productFound) {
+        cout << "Best Selling Product: "
+             << bestProduct.getName()
+             << " with Rs." << bestProduct.calculateSales() << endl;
+    }
+    Store::showOverallSales();
+    return 0;
+}
